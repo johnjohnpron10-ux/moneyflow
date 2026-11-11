@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="application-name" content="MoneyFlow" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icon.svg" />
+  <title>MoneyFlow | Personal Money Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">₱</div><div><strong>MoneyFlow</strong><small>Money Tracker</small></div></div>
+      <nav id="nav">
+        <button class="nav-item active" data-page="dashboard"><span>⌂</span> Dashboard</button>
+        <button class="nav-item" data-page="transactions"><span>↕</span> Transactions</button>
+        <button class="nav-item" data-page="accounts"><span>▣</span> Accounts</button>
+        <button class="nav-item" data-page="budgets"><span>◎</span> Budgets</button>
+        <button class="nav-item" data-page="bills"><span>▤</span> Bills & Subscriptions</button>
+        <button class="nav-item" data-page="goals"><span>★</span> Savings Goals</button>
+        <button class="nav-item" data-page="reports"><span>▥</span> Reports</button>
+        <button class="nav-item" data-page="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="side-card"><small>Monthly budget</small><strong id="sideBudget">₱0</strong><div class="progress"><i id="sideBudgetBar"></i></div><small id="sideBudgetText">0% used</small></div>
+      <div class="profile"><div class="avatar">JJ</div><div><strong>My Wallet</strong><small>Local & private</small></div></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn">☰</button>
+        <div><h1 id="pageTitle">Dashboard</h1><p id="pageSubtitle">Your money at a glance</p></div>
+        <div class="top-actions"><button class="icon-btn" id="themeBtn" title="Toggle theme">☾</button><button class="btn primary" id="quickAdd">＋ Add transaction</button></div>
+      </header>
+      <div class="content" id="content"></div>
+    </main>
+  </div>
+
+  <div class="modal" id="modal"><div class="modal-card"><button class="modal-close" id="modalClose">×</button><div id="modalBody"></div></div></div>
+  <div class="toast" id="toast"></div>
+  <input type="file" id="importInput" accept=".json,.csv" hidden />
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+  </script>
+</body>
+</html>
