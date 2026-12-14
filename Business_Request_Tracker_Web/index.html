@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#142b4a">
+<title>Business Request Tracker</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">BR</div><div><strong>Business Request</strong><small>TRACKER</small></div></div>
+    <nav>
+      <button class="nav-btn active" data-view="dashboard"><span>▦</span> Dashboard</button>
+      <button class="nav-btn" data-view="records"><span>☷</span> All Records</button>
+      <div class="nav-label">REQUEST TYPES</div>
+      <button class="nav-btn type-nav" data-type="Policy Not Available">◷ Policy Not Available</button>
+      <button class="nav-btn type-nav" data-type="Cancellation">↗ Cancellation</button>
+      <button class="nav-btn type-nav" data-type="Refund">↩ Refund</button>
+      <button class="nav-btn type-nav" data-type="Bank Endorsement">▤ Bank Endorsement</button>
+      <div class="nav-label">TOOLS</div>
+      <button class="nav-btn" data-view="settings"><span>⚙</span> Settings & Backup</button>
+    </nav>
+    <div class="sidebar-foot"><span class="status-dot"></span> Local storage active</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><div class="eyebrow">BUSINESS OPERATIONS</div><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="top-actions"><span class="local-pill">● Saved on this device</span><button class="btn primary" id="newRequestBtn">＋ New Request</button></div>
+    </header>
+
+    <section id="dashboardView" class="view">
+      <div class="welcome"><div><h2>Request overview</h2><p>Monitor requests across all categories from one place.</p></div><div class="date-chip" id="todayLabel"></div></div>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Requests by category</h3><p>Current workload and completion status</p></div><button class="btn secondary small" id="dashExport">Export to Excel</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Request Type</th><th>Total</th><th>Pending / New</th><th>In Progress</th><th>Completed / Dispatched</th><th></th></tr></thead><tbody id="categorySummary"></tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>Recently updated</h3><p>Latest 8 request records</p></div><button class="text-btn" data-goto="records">View all records →</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Request Type</th><th>Policy / Quote</th><th>Insured Name</th><th>Date Received</th><th>Status</th><th></th></tr></thead><tbody id="recentRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="recordsView" class="view hidden">
+      <div class="toolbar">
+        <div class="searchbox"><span>⌕</span><input id="globalSearch" placeholder="Search policy, quote, insured name, bank reference..."></div>
+        <select id="typeFilter"><option value="">All request types</option><option>Policy Not Available</option><option>Cancellation</option><option>Refund</option><option>Bank Endorsement</option></select>
+        <select id="statusFilter"><option value="">All statuses</option><option>New</option><option>Pending</option><option>On going</option><option>Dispatched</option><option>Completed</option></select>
+        <button class="btn secondary" id="recordsExport">Export to Excel</button>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><h3>All request records</h3><p id="recordCount">0 records</p></div></div>
+        <div class="table-wrap"><table><thead id="recordsHead"></thead><tbody id="recordsBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="typeView" class="view hidden">
+      <div class="toolbar"><div class="searchbox"><span>⌕</span><input id="typeSearch" placeholder="Search this request type..."></div><button class="btn secondary" id="typeExport">Export worksheet</button><button class="btn primary" id="typeNew">＋ New Entry</button></div>
+      <div class="panel"><div class="panel-head"><div><h3 id="typeHeading"></h3><p id="typeSubheading"></p></div></div><div class="table-wrap"><table><thead id="typeHead"></thead><tbody id="typeBody"></tbody></table></div></div>
+    </section>
+
+    <section id="settingsView" class="view hidden">
+      <div class="panel settings-panel"><div class="panel-head"><div><h3>Data & backup</h3><p>Your records are stored in this browser's local storage.</p></div></div>
+        <div class="notice"><strong>Important:</strong> Local storage is specific to this browser and device. It does not automatically sync to another computer or phone. Export regular backups to keep your data safe.</div>
+        <div class="settings-actions"><button class="btn secondary" id="backupBtn">Download JSON Backup</button><label class="btn secondary file-label">Restore JSON Backup<input type="file" id="restoreFile" accept=".json,application/json" hidden></label><button class="btn secondary" id="settingsExport">Export all to Excel</button></div>
+        <div class="danger-zone"><div><strong>Delete all local records</strong><p>This permanently clears records stored in this browser. Export a backup first.</p></div><button class="btn danger" id="clearAllBtn">Delete all data</button></div>
+        <div class="help-block"><h4>How Excel export works</h4><p>Export creates an Excel-compatible workbook file containing separate worksheets for Dashboard, Policy Not Available, Cancellation, Refund, and Bank Endorsement. Open the downloaded file in Microsoft Excel.</p></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-backdrop hidden" id="requestModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header"><div><div class="eyebrow light">REQUEST ENTRY</div><h2 id="modalTitle">New Request</h2><p id="modalSubtitle">Complete the fields below to save a request.</p></div><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>
+    <div class="modal-tabs"><button class="tab active" data-tab="entry">＋ New Entry</button><button class="tab" data-tab="search">⌕ Search / Update</button></div>
+    <div class="modal-body">
+      <div id="entryPane">
+        <div class="form-grid"><div class="field full"><label for="requestType">Request Type <b>*</b></label><select id="requestType"><option>Policy Not Available</option><option>Cancellation</option><option>Refund</option><option>Bank Endorsement</option></select></div></div>
+        <div id="dynamicFields" class="form-grid"></div>
+        <div id="duplicateNotice" class="inline-notice hidden"></div>
+        <div class="form-footer"><button class="btn secondary" id="clearForm">Clear</button><div class="spacer"></div><button class="btn secondary" id="cancelForm">Cancel</button><button class="btn primary" id="saveRequest">Save Entry</button></div>
+      </div>
+      <div id="searchPane" class="hidden">
+        <div class="field"><label for="modalSearch">Search policy, quote, insured name or bank reference</label><div class="searchbox modal-search"><span>⌕</span><input id="modalSearch" placeholder="Enter search term..."><button class="btn primary small" id="runSearch">Search</button></div></div>
+        <div id="searchResults" class="search-results"><div class="empty-state">Enter a search term to find existing requests.</div></div>
+        <div class="form-footer"><button class="btn secondary" id="closeSearch">Close</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
